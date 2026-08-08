@@ -399,3 +399,12 @@ timeManager.syncNTP(wifiManager.isConnected());
 | 照片上传路由 | `/upload/pet` 和 `/upload/stickers` 未实现 | 照片上传功能不可用 |
 | 消息缓存死代码 | `_messages[20]` 加载后永不更新，`getMessage()` 直接从 NVS 读 | 浪费 1.5KB RAM，缓存无意义 |
 | WiFi 断连恢复 | 无重连机制，WiFi 断开后需手动重启或重新配网 | 偶发断网后需人工干预 |
+
+---
+
+## 14. 开源协议
+
+本项目采用 [MIT License](LICENSE)。Copyright (c) 2026 play2003（万物鸿蒙）。
+
+- 可自由使用、修改、分发（含商用），仅需保留版权声明
+- 例外：`data/` 中的商业 ROM（如 Chase.nes）不在 MIT 授权范围内，请勿分发
