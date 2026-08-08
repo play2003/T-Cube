@@ -1,0 +1,12 @@
+.pio/
+.pioenvs/
+.piolibdeps/
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+*.o
+*.elf
+*.bin
+*.bmpdata/Chase.nes
