@@ -36,7 +36,7 @@ config.h — pin defines, constants, page IDs, NVS keys
 | page_manager | `page_manager.h/cpp` | `pageManager` | Page lifecycle, auto-rotation (30s), next/goTo |
 | web_content | `web_content.h/cpp` | `webContent` | NVS read/write, HTML page rendering |
 | pages/ | `page_clock`, `page_schedule`, `page_pet`, `page_stickers`, `page_message`, `page_recipe` | — | 6 namespace-based page modules |
-| headless | `headless/main.cpp` | — | PC standalone renderer (no Arduino deps) |
+| lvgl-render | `lvgl-render/main.cpp` | — | PC standalone renderer (no Arduino deps) |
 | main | `main.cpp` | - | Boot sequence, button dispatch, loop |
 | log_buffer | `log_buffer.h/cpp` | - | Ring buffer log, web `/log` endpoint, dual output (serial + buffer) |
 
@@ -85,7 +85,7 @@ Global instances are initialized in `setup()` in dependency order (HAL first, th
 1. **Pages may include service/HAL modules** — each page is self-contained, e.g. `page_clock.cpp` includes `time_manager.h`, `wifi_manager.h`, `battery.h`
 2. **Service modules must not include each other's headers** — communicate through `main.cpp` orchestration or pass data as parameters
 3. **No circular dependencies** — ever
-4. **`headless/main.cpp` must be pure C++** — no Arduino, no ESP32, no hardware headers
+4. **`lvgl-render/main.cpp` must be pure C++** — no Arduino, no ESP32, no hardware headers
 
 ### Service-to-Service Communication
 
@@ -291,25 +291,25 @@ void PageXxx::destroy() {
 
 | Environment | Platform | Build Filter | Purpose |
 |-------------|----------|-------------|---------|
-| `lilygo-t-display-s3` | ESP32-S3 | `+<*> -<headless/>` | Target hardware |
-| `headless` | native | `+<headless/>` | PC standalone renderer |
+| `lilygo-t-display-s3` | ESP32-S3 | `+<*> -<lvgl-render/>` | Target hardware |
+| `lvgl-render` | native | `+<lvgl-render/>` | PC standalone renderer |
 
 ### Commands
 
 ```bash
 pio run -e lilygo-t-display-s3 -t upload    # Build + flash
-pio run -e headless && .pio/build/headless/program  # Headless render
+pio run -e lvgl-render && .pio/build/lvgl-render/program  # Headless render
 pio device monitor -b 115160                 # Serial monitor
 ```
 
 ### What OpenCode Should Always Check
 
-- [ ] Does `headless/main.cpp` include any Arduino/ESP32 headers?
+- [ ] Does `lvgl-render/main.cpp` include any Arduino/ESP32 headers?
 - [ ] Are there any circular dependencies?
 - [ ] Do both environments compile?
 - [ ] Are all page lifecycle functions (create/destroy/update) implemented?
 - [ ] Is the `build_src_filter` correct for the environment?
-- [ ] Note: headless env currently only renders clock page; `TFT_HOR_RES`/`TFT_VER_RES` passed via build flags (not config.h)
+- [ ] Note: lvgl-render env currently only renders clock page; `TFT_HOR_RES`/`TFT_VER_RES` passed via build flags (not config.h)
 
 ### Known Limitations
 
@@ -333,7 +333,7 @@ pio device monitor -b 115160                 # Serial monitor
 1. 阅读相关模块代码（.h + .cpp）
 2. 列出所有受影响的功能点
 3. 设计修改方案，确保不破坏旧逻辑
-4. 编译双环境验证（headless + lilygo-t-display-s3）
+4. 编译双环境验证（lvgl-render + lilygo-t-display-s3）
 5. 烧录测试所有功能
 
 ---

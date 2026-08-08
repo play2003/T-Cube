@@ -48,7 +48,7 @@
 
 ```
 T-Cube/
-├── platformio.ini              # 两个环境：lilygo-t-display-s3 + headless
+├── platformio.ini              # 两个环境：lilygo-t-display-s3 + lvgl-render
 ├── partitions.csv               # SPIFFS 分区表
 ├── src/
 │   ├── main.cpp                # ESP32 入口 (setup/loop)
@@ -68,7 +68,7 @@ T-Cube/
 │   │   ├── page_stickers.h/cpp # 贴纸 (表情/照片)
 │   │   ├── page_message.h/cpp  # 留言 (发送者+内容)
 │   │   └── page_recipe.h/cpp   # 食谱 (标题+详情)
-│   └── headless/
+│   └── lvgl-render/
 │       └── main.cpp            # PC 无头渲染 (纯 C++，无 Arduino 依赖)
 └── lib/                        # lvgl, TFT_eSPI (通过 lib_extra_dirs 引用 ../T-Display-S3/lib，非独立副本)
 ```
@@ -274,20 +274,20 @@ board = lilygo-t-display-s3
 board_build.partitions = partitions.csv
 monitor_speed = 115200
 upload_speed = 921600
-build_src_filter = +<*> -<headless/>
+build_src_filter = +<*> -<lvgl-render/>
 build_flags = -DLV_LVGL_H_INCLUDE_SIMPLE -DARDUINO_USB_CDC_ON_BOOT=1 -DDISABLE_ALL_LIBRARY_WARNINGS -DARDUINO_USB_MODE=1 -I../T-Display-S3/lib
 lib_extra_dirs = ../T-Display-S3/lib
 lib_ignore = GFX Library for Arduino, arduino-nofrendo, Adafruit MPR121, DabbleESP32, PCF8575 library, PCA95x5
 
-[env:headless]               # PC 无头渲染 (不含 Arduino/ESP32 依赖)
+[env:lvgl-render]               # PC 无头渲染 (不含 Arduino/ESP32 依赖)
 platform = native
-build_src_filter = +<headless/>
+build_src_filter = +<lvgl-render/>
 build_flags = -std=c++11 -DLV_LVGL_H_INCLUDE_SIMPLE -DLV_TICK_CUSTOM=0 -DTFT_HOR_RES=320 -DTFT_VER_RES=170 -I../T-Display-S3/lib
 lib_extra_dirs = ../T-Display-S3/lib
 lib_ignore = GFX Library for Arduino, arduino-nofrendo, Adafruit MPR121, DabbleESP32, PCF8575 library, PCA95x5, TFT_eSPI
 ```
 
-**注意**: `headless` 环境不包含 `config.h`，`TFT_HOR_RES`/`TFT_VER_RES` 通过编译标志 `-DTFT_HOR_RES=320` `-DTFT_VER_RES=170` 传入，且需通过 `lib_extra_dirs` 引用 lvgl 库
+**注意**: `lvgl-render` 环境不包含 `config.h`，`TFT_HOR_RES`/`TFT_VER_RES` 通过编译标志 `-DTFT_HOR_RES=320` `-DTFT_VER_RES=170` 传入，且需通过 `lib_extra_dirs` 引用 lvgl 库
 
 ### 命令
 
@@ -296,7 +296,7 @@ lib_ignore = GFX Library for Arduino, arduino-nofrendo, Adafruit MPR121, DabbleE
 pio run -e lilygo-t-display-s3 -t upload
 
 # 无头渲染
-pio run -e headless && .pio/build/headless/program
+pio run -e lvgl-render && .pio/build/lvgl-render/program
 
 # 串口监视
 pio device monitor -b 115200
@@ -323,7 +323,7 @@ pio device monitor -b 115200
 2. 服务模块之间尽量不互相 include — 优先通过 `main.cpp` 协调或传参
 3. 禁止循环依赖
 4. 特殊场景允许跨模块引用，但需在文档中注明（如 `wifi_manager.cpp` 因 Web 路由需要 include `web_content.h` 和 `page_manager.h`）
-5. `headless/main.cpp` 必须是纯 C++，无 Arduino/ESP32 依赖
+5. `lvgl-render/main.cpp` 必须是纯 C++，无 Arduino/ESP32 依赖
 
 ### 服务间通信
 
